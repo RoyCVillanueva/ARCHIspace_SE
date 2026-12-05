@@ -70,16 +70,16 @@ $first=$user['first_name'];
 $initials=mb_strtoupper(mb_substr((string)$user['name'],0,2));
 ?>
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard | Archispace</title><link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="assets/portal.css"><link rel="stylesheet" href="assets/dashboard.css"><script src="assets/portal.js" defer></script><script src="assets/dashboard.js" defer></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard | Archispace</title><link rel="stylesheet" href="assets/fonts.css"><link rel="stylesheet" href="assets/portal.css"><link rel="stylesheet" href="assets/dashboard.css"><script src="assets/portal.js" defer></script><script src="assets/dashboard.js" defer></script><script src="assets/tilt.js" defer></script></head>
 <body>
 <header class="portal-nav"><a class="brand" href="dashboard.php"><span class="brand-mark"><?= icon('imgArchispaceMark','admin') ?></span>archispace</a>
 <nav aria-label="Workspace"><a href="dashboard.php" aria-current="page">Dashboard</a><a href="projects.php">Projects</a><a href="#services">Services</a><a href="index.php" title="Open the studio and use Quick guide">Help / tutorial</a></nav>
 <div class="nav-account"><?= badge('user') ?><span class="muted-link" title="Account settings are coming soon">Account</span><form action="logout.php" method="post"><?php csrfField(); ?><button><?= icon('imgLogOut','admin') ?>Logout</button></form><span class="avatar" title="<?= esc((string)$user['name']) ?>"><?= esc($initials) ?></span></div></header>
 <main class="portal-main">
 <?php if(isset($_SESSION['portal_notice'])){echo '<div class="notice" role="status">'.esc((string)$_SESSION['portal_notice']).'</div>';unset($_SESSION['portal_notice']);} ?>
-<div class="page-heading"><div><p class="eyebrow">YOUR WORKSPACE / USER</p><h1><span id="greet-word">Welcome</span>, <?= esc($first) ?>.</h1><p>A clearer view of your projects. Continue your design, or start with a new plan.</p></div><a class="button primary" href="index.php">+ Create project</a></div>
+<div class="page-heading"><div><p class="eyebrow">YOUR WORKSPACE / USER</p><h1><span class="h-light"><span id="greet-word">Welcome</span>,</span><span class="h-accent"><?= esc($first) ?>.</span></h1><p>A clearer view of your projects. Continue your design, or start with a new plan.</p></div><a class="button primary" href="index.php">+ Create project</a></div>
 
-<section class="dash-banner" aria-label="About the platform"><?= dashIcon('home') ?><div><h2>Your plans, brought into perspective.</h2><p>Archispace connects blueprint uploads, spatial design, optional AI and human feedback, and illustrative disaster readiness. Explore ideas before you discuss them with qualified professionals.</p></div><button type="button" data-dash-open="about-dialog">About the platform</button></section>
+<section class="dash-banner" aria-label="About the platform"><?= dashIcon('home') ?><div><h2>Your plans, brought into <em>perspective.</em></h2><p>Archispace connects blueprint uploads, spatial design, optional AI and human feedback, and illustrative disaster readiness. Explore ideas before you discuss them with qualified professionals.</p></div><button type="button" data-dash-open="about-dialog">About the platform</button></section>
 
 <section class="dash-hero" aria-label="Latest project">
 <?php if($latest): ?>

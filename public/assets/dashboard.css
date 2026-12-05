@@ -1,9 +1,9 @@
 .muted-link{color:var(--muted);cursor:default}
-.dash-banner{display:flex;align-items:center;gap:20px;padding:22px 24px;background:#e8efe4;border:1px solid #d6e1cc;border-radius:8px}
+.dash-banner{display:flex;align-items:center;gap:20px;padding:22px 24px;background:#17251d;border:1px solid #2a4234;border-radius:8px}
 .dash-banner>svg{flex:none;color:var(--green)}
 .dash-banner>div{flex:1;min-width:0}
 .dash-banner h2{margin-bottom:6px}
-.dash-banner p{margin:0;font-size:12px;color:#5d6d62;line-height:1.7}
+.dash-banner p{margin:0;font-size:12px;color:#8d978f;line-height:1.7}
 .dash-hero{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
 .dash-project{background:var(--paper);border:1px solid var(--border);border-radius:8px;overflow:hidden}
 .dash-project-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -14,7 +14,7 @@
 .dash-tags{display:flex;gap:8px;flex-wrap:wrap}
 .dash-details h2{font-size:24px;font-weight:500;letter-spacing:-.5px;margin:0;overflow-wrap:anywhere}
 .dash-meta{margin:0;font-size:12px;color:var(--muted);line-height:1.9}
-.dash-strip{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 24px;border-top:1px solid var(--border);background:#fafbf8;font:10px 'IBM Plex Mono',monospace;letter-spacing:.6px;color:var(--muted);text-transform:uppercase}
+.dash-strip{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 24px;border-top:1px solid var(--border);background:#151917;font:10px 'IBM Plex Mono',monospace;letter-spacing:.6px;color:var(--muted);text-transform:uppercase}
 .dash-project-empty{padding:28px;display:flex;flex-direction:column;align-items:flex-start;gap:18px}
 .dash-project-empty .empty-state{width:100%}
 .dash-activity h2{margin-bottom:6px}
@@ -28,7 +28,7 @@
 .dash-modules{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
 .dash-services{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .dash-card{display:flex;flex-direction:column;gap:10px;padding:22px;background:var(--paper);border:1px solid var(--border);border-radius:8px;color:var(--ink);min-width:0}
-a.dash-card:hover{text-decoration:none;border-color:#78936c;background:#fbfcfa}
+a.dash-card:hover{text-decoration:none;border-color:#3d6650;background:#171b19}
 .dash-card h3{font-size:16px;font-weight:500;margin:10px 0 0}
 .dash-card p{font-size:12px;color:var(--muted);line-height:1.7;margin:0;flex:1}
 .dash-card-top{display:flex;align-items:center;justify-content:space-between;color:var(--green)}
@@ -41,3 +41,22 @@ a.dash-card:hover{text-decoration:none;border-color:#78936c;background:#fbfcfa}
 @media(max-width:1150px){.dash-hero{grid-template-columns:minmax(0,1fr)}.dash-modules{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.dash-banner{flex-wrap:wrap}.dash-project-body{grid-template-columns:minmax(0,1fr)}.dash-plan-wrap{border-right:0;border-bottom:1px solid var(--border)}.dash-modules{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-services{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.dash-modules{grid-template-columns:minmax(0,1fr)}}
+/* Poster headline: light greeting line over a heavy accent name. */
+.page-heading h1{font-size:var(--display);line-height:.92;margin-bottom:18px}
+.page-heading h1 .h-light{font-size:.42em;letter-spacing:-.02em;margin-bottom:.25em}
+.dash-banner{border-radius:10px;padding:clamp(18px,2.4vw,28px)}
+.dash-banner h2{font-size:clamp(20px,2.4vw,30px);letter-spacing:-.035em;line-height:1.1}
+.dash-project{border-radius:10px}
+.dash-details h2{font-size:clamp(26px,2.8vw,40px);font-weight:700;letter-spacing:-.045em;line-height:1}
+.dash-section-head{margin-top:clamp(8px,2vw,24px);border-bottom:1px solid var(--border);padding-bottom:12px}
+.dash-section-head h2{font-size:clamp(22px,2.4vw,32px);letter-spacing:-.04em}
+/* Chunking: numbered modules with an outlined poster numeral. */
+.dash-modules{counter-reset:mod}
+.dash-card{position:relative;overflow:hidden;border-radius:10px;padding:clamp(18px,1.8vw,24px)}
+.dash-modules .dash-card::before{counter-increment:mod;content:'0' counter(mod);position:absolute;right:12px;bottom:-18px;font:700 96px/1 Inter,sans-serif;letter-spacing:-.07em;color:transparent;-webkit-text-stroke:1px #5fb98530;pointer-events:none;transition:-webkit-text-stroke-color .2s}
+.dash-modules a.dash-card:hover::before{-webkit-text-stroke-color:#5fb98580}
+.dash-card h3{font-size:clamp(17px,1.4vw,20px);font-weight:700;letter-spacing:-.03em}
+.dash-card-top .dash-icon{transition:transform .2s var(--ease)}
+a.dash-card:hover .dash-card-top .dash-icon:last-child{transform:translate(2px,-2px)}
+.dash-services .dash-title{font-size:clamp(16px,1.4vw,19px);font-weight:700;letter-spacing:-.03em}
+@media(max-width:760px){.dash-banner>div{flex-basis:calc(100% - 42px)}.dash-banner>button{width:100%}}

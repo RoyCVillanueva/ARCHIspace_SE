@@ -15,6 +15,8 @@ if (!$url || !isset($url['host']) || !in_array($url['scheme'] ?? '', ['https', '
 ini_set('display_errors', '0');
 ini_set('session.use_strict_mode', '1');
 ini_set('session.use_only_cookies', '1');
+// Keep idle session data as long as the 8-hour sign-in limit, so open forms do not expire after PHP's default 24 minutes.
+ini_set('session.gc_maxlifetime', '28800');
 session_name('archispace_session');
 session_set_cookie_params(['lifetime'=>0, 'path'=>($url['path'] ?? '') . '/', 'secure'=>$url['scheme']==='https', 'httponly'=>true, 'samesite'=>'Lax']);
 session_start();
@@ -33,15 +35,20 @@ try {
     $db = new PDO('sqlite:' . $config['database'], null, null, [PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
     $db->exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;');
     $db->query('SELECT role,status,session_version FROM users LIMIT 0');
-    if (!$db->query('SELECT version FROM app_migrations WHERE version=4')->fetchColumn()) throw new RuntimeException('Database migration required');
+    if (!$db->query('SELECT version FROM app_migrations WHERE version=6')->fetchColumn()) throw new RuntimeException('Database migration required');
 } catch (Throwable $error) { http_response_code(503); exit('Account service unavailable. The administrator should check configuration and run php bin/migrate.php after upgrading.'); }
-$auth = new Auth($db, function(string $email, string $token) use ($config, $base): void {
-    $link = $base . '/auth.php?view=verify&token=' . rawurlencode($token);
-    sendAppMail($config,$email,'Verify your ARCHIspace email',"Welcome to ARCHIspace!\n\nConfirm your email to start designing:\n" . $link . "\n\nThis link expires in one hour and can be used once. If you did not register, ignore this email.");
+$auth = new Auth($db, function(string $email, string $token, string $kind = 'verify') use ($config, $base): void {
+    if ($kind === 'reset') {
+        $link = $base . '/auth.php?view=reset&token=' . rawurlencode($token);
+        sendAppMail($config,$email,'Reset your ARCHIspace password',"Someone asked to reset the password for your ARCHIspace account.\n\nChoose a new password here:\n" . $link . "\n\nThis link expires in one hour and can be used once. If you did not ask for this, ignore this email; your password stays the same.");
+        return;
+    }
+    sendAppMail($config,$email,'Your ARCHIspace verification code: ' . $token,"Welcome to ARCHIspace!\n\nYour verification code is: " . $token . "\n\nEnter it on the sign-up page to activate your account. It expires in 10 minutes and can be used once. If you did not register, ignore this email.");
 });
 function esc(string $text): string { return htmlspecialchars($text, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
+function csrfValid(): bool { return is_string($_POST['csrf'] ?? null) && hash_equals($_SESSION['csrf'], $_POST['csrf']); }
 function csrfCheck(): void {
-    if (!is_string($_POST['csrf'] ?? null) || !hash_equals($_SESSION['csrf'], $_POST['csrf'])) {
+    if (!csrfValid()) {
         http_response_code(403);
         $back = esc((string)($_SERVER['REQUEST_URI'] ?? 'auth.php'));
         exit('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Form expired</title><h1>Your form expired.</h1><p>This usually happens when a page stays open for a long time or is opened from an old tab. Nothing was saved.</p><p><a href="' . $back . '">Reload the form</a> and try again.</p></body>');
@@ -53,7 +60,9 @@ function requireUser(bool $json = false): array {
     $q->execute([$_SESSION['user_id'] ?? 0]);
     $user = $q->fetch(PDO::FETCH_ASSOC);
     if (!$user || (int)$user['session_version'] !== (int)($_SESSION['session_version'] ?? -1)) {
-        $_SESSION = []; session_regenerate_id(true); $_SESSION['csrf']=bin2hex(random_bytes(32));
+        // Only a sign-in that went stale is wiped. Wiping anonymous visitors broke open forms whenever any
+        // protected URL was hit in the background (e.g. php -S routing /favicon.ico to index.php).
+        if (isset($_SESSION['user_id'])) { $_SESSION = []; session_regenerate_id(true); $_SESSION['csrf']=bin2hex(random_bytes(32)); }
         if ($json) { http_response_code(401); header('Content-Type: application/json'); echo json_encode(['error'=>'Sign in to continue.']); }
         else header('Location: auth.php');
         exit;

@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS users (
  first_name TEXT NOT NULL,
  middle_name TEXT,
  last_name TEXT NOT NULL,
+ birthdate TEXT,
  name TEXT GENERATED ALWAYS AS (trim(first_name || ' ' || coalesce(nullif(middle_name, '') || ' ', '') || last_name)) VIRTUAL,
  email TEXT NOT NULL UNIQUE COLLATE NOCASE,
  password_hash TEXT NOT NULL,
@@ -33,6 +34,13 @@ CREATE TABLE IF NOT EXISTS verification_tokens (
  created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS verification_user ON verification_tokens(user_id);
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+ token_hash TEXT PRIMARY KEY,
+ user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ expires_at INTEGER NOT NULL,
+ created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS password_reset_user ON password_reset_tokens(user_id);
 CREATE TABLE IF NOT EXISTS rate_limits (
  bucket TEXT PRIMARY KEY,
  count INTEGER NOT NULL,
